@@ -1,0 +1,17 @@
+{
+  "name": "@agentic-store/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/server.ts" },
+  "scripts": {
+    "stdio": "tsx src/stdio.ts",
+    "http": "tsx src/http.ts"
+  },
+  "dependencies": {
+    "@agentic-store/core": "workspace:*",
+    "@agentic-store/db": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

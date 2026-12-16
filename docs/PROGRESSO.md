@@ -33,12 +33,24 @@
 - Rotinas do OpenBot: mínimo 15 min, máx. 20 → alertas finos ficam no nosso agendador.
 - Docker não estava rodando na máquina → testes em PGlite; `docker-compose.yml` pronto para o Postgres real.
 
+### Servidor MCP (`apps/mcp`) — feito
+- Ferramentas por agente (gerente, pedidos, produção, expedição; fiscal e catálogo só leitura por enquanto).
+- Transportes stdio e HTTP (`/mcp/<agente>`, Bearer obrigatório, mínimo de 32 caracteres, escuta em 127.0.0.1).
+- Erros de regra voltam como erro legível para o agente repassar.
+- **33 testes passando**: os 27 anteriores mais 6 do MCP com cliente MCP real.
+  - escopo por agente;
+  - fluxo pedido manual → plano → "terminei" ambíguo → confirmação;
+  - despacho recusado sem evidência;
+  - configuração parcial;
+  - autenticação HTTP.
+- Bug encontrado e corrigido: no zod 4, `z.record` com chaves enum exige todas as chaves, e a
+  atualização parcial de minutos era recusada. Corrigido com `z.partialRecord` e coberto por teste.
+
 ### Próximos passos (Fase 2, continuação)
-1. Servidor MCP da loja (ferramentas por agente) sobre `@agentic-store/db`.
-2. **Spike A×B** (arquitetura §3.3): Bot nativo do OpenBot + MCP × agente próprio (Claude Agent SDK) via AG-UI.
+1. **Spike A×B** (arquitetura §3.3): Bot nativo do OpenBot + MCP × agente próprio (Claude Agent SDK) via AG-UI.
    Registrar decisão aqui.
-3. Os 6 Bots com papéis e delegação no OpenBot Desktop.
-4. Cadastro manual de pedidos, para operar antes das integrações.
+2. Os 6 Bots com papéis e delegação no OpenBot Desktop.
+3. Painel web (Central de Produção) sobre o mesmo banco, incluindo aprovar ações e confirmar despacho pessoalmente.
 
 ### Configuração pendente da loja piloto
 - Parâmetros reais de produção (minutos por etapa, horas por dia).

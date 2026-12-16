@@ -11,7 +11,7 @@ regras fiscais e credenciais são configuração de quem opera.
 A conversa com os agentes, as aprovações e a auditoria ficam no [OpenBot](https://github.com/CopilotKit/OpenBot)
 (AG-UI + MCP). As regras do negócio e o estado oficial dos pedidos ficam neste repositório, em PostgreSQL.
 
-> **Status:** Fase 2 em andamento: núcleo de domínio e banco prontos e testados. Veja
+> **Status:** Fase 2 em andamento: domínio, banco e servidor MCP prontos e testados. Veja
 > [docs/PROGRESSO.md](docs/PROGRESSO.md) e a análise/arquitetura completa em
 > [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
@@ -26,7 +26,7 @@ A conversa com os agentes, as aprovações e a auditoria ficam no [OpenBot](http
 | Fiscal | prepara a emissão no Nota Fiscal Fácil (fluxo assistido), registra número/chave |
 | Expedição | checklist de embalagem; só marca despachado com confirmação real |
 
-## O que já funciona (`packages/`)
+## O que já funciona
 
 - **`@agentic-store/core`**: as regras puras.
   - Os 11 estados de produção e as regras de transição.
@@ -41,6 +41,9 @@ A conversa com os agentes, as aprovações e a auditoria ficam no [OpenBot](http
   - Aprovações humanas de uso único, presas ao conteúdo aprovado.
   - Guardas de despacho.
   - Números do painel.
+- **`@agentic-store/mcp`** ([apps/mcp](apps/mcp/README.md)): servidor MCP com ferramentas por agente
+  (stdio e HTTP com token). Os agentes consultam o painel e o plano, registram pedidos manuais,
+  concluem etapas ("terminei…") e confirmam despacho com evidência.
 
 ## Rodando
 

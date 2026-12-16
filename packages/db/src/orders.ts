@@ -312,3 +312,60 @@ export async function getOrder(db: Db, idOrCode: string): Promise<OrderDetail | 
   );
   return { ...o, items };
 }
+
+export const ORDER_FILTERS = [
+  "ativos",
+  "atencao",
+  "atrasados",
+  "proximos_do_prazo",
+  "aguardando_producao",
+  "em_producao",
+  "prontos_para_embalagem",
+  "aguardando_despacho",
+  "concluidos",
+  "cancelados",
+] as const;
+export type OrderFilter = (typeof ORDER_FILTERS)[number];
+
+const NOT_PACKED = `production_status NOT IN ('embalado','aguardando_despacho','despachado')`;
+const FILTER_SQL: Record<OrderFilter, string> = {
+  ativos: `lifecycle = 'ativo'`,
+  atencao: `needs_attention AND lifecycle <> 'concluido'`,
+  atrasados: `lifecycle = 'ativo' AND internal_due < $1 AND ${NOT_PACKED}`,
+  proximos_do_prazo: `lifecycle = 'ativo' AND internal_due >= $1 AND internal_due < $1 + make_interval(hours => $2) AND ${NOT_PACKED}`,
+  aguardando_producao: `lifecycle = 'ativo' AND production_status = 'aguardando_producao'`,
+  em_producao: `lifecycle = 'ativo' AND production_status IN ('em_producao','arte_finalizada','aguardando_impressao','impresso','em_acabamento','aguardando_conferencia')`,
+  prontos_para_embalagem: `lifecycle = 'ativo' AND production_status = 'pronto_para_embalagem'`,
+  aguardando_despacho: `lifecycle = 'ativo' AND production_status IN ('embalado','aguardando_despacho')`,
+  concluidos: `lifecycle = 'concluido'`,
+  cancelados: `lifecycle = 'cancelado'`,
+};
+
+export interface OrderListRow {
+  code: string;
+  platform: string;
+  external_id: string;
+  lifecycle: string;
+  production_status: string;
+  needs_attention: boolean;
+  attention_reason: string | null;
+  ship_by: Date | null;
+  internal_due: Date | null;
+  units: number;
+}
+
+/** Lista pedidos por situação, do prazo mais próximo para o mais distante. */
+export async function listOrders(
+  db: Db,
+  args: { filter: OrderFilter; now?: Date; nearHours?: number; limit?: number },
+): Promise<OrderListRow[]> {
+  return db.query<OrderListRow>(
+    `SELECT o.code, o.platform, o.external_id, o.lifecycle, o.production_status, o.needs_attention, o.attention_reason,
+            o.ship_by, o.internal_due, (SELECT coalesce(sum(quantity), 0)::int FROM order_items i WHERE i.order_id = o.id) AS units
+       FROM orders o
+      WHERE ${FILTER_SQL[args.filter]} AND $1::timestamptz IS NOT NULL AND $2::int IS NOT NULL
+      ORDER BY o.internal_due NULLS LAST, o.placed_at
+      LIMIT $3`,
+    [args.now ?? new Date(), args.nearHours ?? 24, Math.min(args.limit ?? 50, 200)],
+  );
+}
