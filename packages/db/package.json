@@ -1,0 +1,9 @@
+{
+  "name": "@agentic-store/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@agentic-store/core": "workspace:*", "postgres": "^4.3.0" },
+  "devDependencies": { "@electric-sql/pglite": "0.6.3" }
+}

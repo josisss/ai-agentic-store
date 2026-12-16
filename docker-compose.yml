@@ -1,0 +1,15 @@
+# Ambiente local. Por enquanto só o PostgreSQL (fonte oficial de estado).
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: agentic_store
+      POSTGRES_USER: agentic
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - agentic-store-pg:/var/lib/postgresql/data
+volumes:
+  agentic-store-pg:

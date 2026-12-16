@@ -1,0 +1,23 @@
+{
+  "name": "ai-agentic-store",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Equipe de agentes de IA (OpenBot + AG-UI + MCP) para operar lojas artesanais com produção sob demanda: pedidos, produção, fiscal e despacho.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:migrate": "tsx packages/db/src/cli-migrate.ts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@types/node": "^24",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9",
+    "vitest": "^5.1.2"
+  }
+}
