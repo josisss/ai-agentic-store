@@ -46,6 +46,47 @@
 - Bug encontrado e corrigido: no zod 4, `z.record` com chaves enum exige todas as chaves, e a
   atualização parcial de minutos era recusada. Corrigido com `z.partialRecord` e coberto por teste.
 
+## 2026-12-16 — Teste A×B (em andamento) e PostgreSQL real
+
+### PostgreSQL real
+- Docker + `docker compose up -d postgres` + `pnpm db:migrate`: ok.
+- `pnpm test:pg` roda a suíte inteira num banco novo do servidor real (3 execuções seguidas, 34/34).
+- **Dois bugs que o PGlite escondia, corrigidos:**
+  1. o driver `postgres` re-serializava o JSON, e o `jsonb` era gravado como string;
+  2. o desempate da prioridade era pelo UUID aleatório, o que deixava a sugestão do "terminei"
+     instável. Agora desempata por pedido e linha, e a sugestão pega os itens que cabem na quantidade.
+- `pnpm seed:simulado`: pedidos `SIMULADO-*`, só com `SEED_SIMULADO=1`.
+
+### Opção A — Bot do OpenBot Desktop + MCP da loja
+- **A versão instalada do OpenBot Desktop (0.90, Electron) é diferente da documentação do repositório**
+  (Desktop em Tauri, servidor em Docker). Ela tem Marketplace → Apps → **Adicionar personalizado** →
+  "Conectar a um MCP próprio", com **MCP local por stdio**: comando, argumentos, variáveis e pasta de
+  trabalho. Também tem um botão "Testar a conexão" que não salva nada.
+- Portanto, **a limitação L2 (MCP só em https público) não vale para esta versão**. Não precisa de
+  túnel nem de token.
+- Lançador `apps/mcp/bin/mcp-stdio <agente>`: acha o node sozinho (apps de interface não herdam o PATH
+  do shell) e lê o `.env` da raiz. Testado com PATH mínimo.
+- Pendente: preencher no formulário (comando = lançador, argumento = agente), testar a conexão,
+  criar um agente no OpenBot com esse app e conversar.
+
+### Opção B — agentes próprios (Claude Agent SDK) via AG-UI
+- `apps/agents`: endpoint AG-UI `POST /agents/<agente>`. Cada agente roda no Claude Agent SDK
+  **sem ferramentas embutidas** (sem Bash, arquivos ou web), com acesso só às ferramentas MCP do seu
+  papel, e sem carregar configurações de pasta (`settingSources: []`).
+- Ferramentas da loja aparecem como `STEP_STARTED/FINISHED`, não como `TOOL_CALL_*`, que no AG-UI
+  é chamada para o cliente executar.
+- Protocolo verificado de ponta a ponta com uma requisição AG-UI real: `RUN_STARTED`, texto e
+  `RUN_ERROR` chegam corretamente. 3 testes automatizados cobrem SSE, token, agente desconhecido e
+  entrada inválida.
+- **Bloqueio:** precisa de credencial válida da Anthropic. A `ANTHROPIC_API_KEY` do ambiente é
+  recusada ("Invalid API key"), e um programa iniciado de dentro do app do Claude não usa o login do
+  app.
+
+### Leitura parcial
+A Opção A já se mostra melhor nesta versão do OpenBot. Ela tem MCP local, governança, aprovações e
+auditoria nativas, e não precisa de credencial extra. A Opção B fica como alternativa quando for
+preciso orquestração própria. A decisão final sai depois da conversa real com um Bot na Opção A.
+
 ### Próximos passos (Fase 2, continuação)
 1. **Spike A×B** (arquitetura §3.3): Bot nativo do OpenBot + MCP × agente próprio (Claude Agent SDK) via AG-UI.
    Registrar decisão aqui.

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Inicia o MCP da loja por stdio para um agente. Uso: mcp-stdio <agente>
+# Feito para apps que iniciam servidores MCP locais (ex.: OpenBot Desktop, Claude Code):
+# não depende do PATH do app e lê o .env da raiz do repositório.
+set -e
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+NODE="${NODE_BIN:-$(command -v node || true)}"
+if [ -z "$NODE" ]; then
+  # Apps de interface costumam não herdar o PATH do shell (nvm, Homebrew).
+  for candidate in "$HOME"/.nvm/versions/node/*/bin/node /opt/homebrew/bin/node /usr/local/bin/node; do
+    [ -x "$candidate" ] && NODE="$candidate"
+  done
+fi
+[ -n "$NODE" ] || { echo "node não encontrado; defina NODE_BIN" >&2; exit 1; }
+cd "$ROOT"
+exec "$NODE" "$ROOT/node_modules/tsx/dist/cli.mjs" "$ROOT/apps/mcp/src/stdio.ts" "$@"
