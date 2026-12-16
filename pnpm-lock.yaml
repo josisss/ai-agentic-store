@@ -216,6 +216,12 @@ importers:
         specifier: 0.6.3
         version: 0.6.3
 
+  scripts:
+    dependencies:
+      '@agentic-store/db':
+        specifier: workspace:*
+        version: link:../packages/db
+
 packages:
 
   '@electric-sql/pglite@0.6.3':

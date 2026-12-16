@@ -12,6 +12,8 @@ export interface PlannableItem {
   itemId: string;
   orderId: string;
   orderCode: string;
+  /** Posição do item no pedido: desempate estável entre itens do mesmo pedido. */
+  lineNo: number;
   platform: string;
   title: string;
   franchise: string | null;
@@ -98,7 +100,8 @@ export function prioritize(items: PlannableItem[], settings: ProductionSettings)
     const sa = stateIndex(a.status) === 0 ? 0 : 1;
     const sb = stateIndex(b.status) === 0 ? 0 : 1;
     if (sa !== sb) return sa - sb;
-    return a.itemId.localeCompare(b.itemId);
+    if (a.orderCode !== b.orderCode) return a.orderCode.localeCompare(b.orderCode);
+    return a.lineNo - b.lineNo;
   });
 
   const windowMs = settings.batchWindowDays * 86_400_000;

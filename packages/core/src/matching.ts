@@ -47,14 +47,17 @@ export function resolveCompletion(
   }
   if (total === quantity) return { kind: "exact", items: found, units: total };
 
+  // Sugestão: percorre por prioridade e pega cada item que ainda cabe no total informado.
   let acc = 0;
-  const prefix: MatchCandidate[] = [];
+  const picked: MatchCandidate[] = [];
   for (const c of found) {
-    if (acc >= quantity) break;
-    prefix.push(c);
-    acc += c.quantity;
+    if (acc + c.quantity <= quantity) {
+      picked.push(c);
+      acc += c.quantity;
+    }
+    if (acc === quantity) break;
   }
-  const suggestion = acc === quantity ? prefix : null;
+  const suggestion = acc === quantity ? picked : null;
   const reason =
     total < quantity
       ? `Você disse ${quantity}, mas só encontrei ${total} unidades pendentes com "${query}".`

@@ -22,6 +22,7 @@ function item(p: Partial<PlannableItem> & { itemId: string }): PlannableItem {
   return {
     orderId: `o-${p.itemId}`,
     orderCode: `PED-${p.itemId}`,
+    lineNo: 1,
     platform: "shopee",
     title: "Photocard",
     franchise: null,
@@ -126,6 +127,12 @@ describe("'terminei os 5 photocards de Stardew Valley'", () => {
     const r = resolveCompletion([c("1", 3, "Abigail Stardew"), c("2", 2, "Sebastian Stardew"), c("3", 1, "Leah Stardew")], "stardew", "arte", 5);
     expect(r.kind).toBe("ambiguous");
     if (r.kind === "ambiguous") expect(r.suggestion?.map((s) => s.itemId)).toEqual(["1", "2"]);
+  });
+
+  it("sugestão pula o item que estoura a quantidade e pega o que cabe", () => {
+    const r = resolveCompletion([c("1", 4, "Sebastian Stardew"), c("2", 3, "Abigail Stardew")], "stardew", "arte", 3);
+    expect(r.kind).toBe("ambiguous");
+    if (r.kind === "ambiguous") expect(r.suggestion?.map((s) => s.itemId)).toEqual(["2"]);
   });
 
   it("ignora itens que já passaram da etapa e acentos/maiúsculas", () => {

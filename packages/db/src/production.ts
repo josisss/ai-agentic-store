@@ -21,6 +21,7 @@ interface ItemRow {
   item_id: string;
   order_id: string;
   order_code: string;
+  line_no: number;
   platform: string;
   title: string;
   franchise: string | null;
@@ -40,7 +41,7 @@ export type OpenItem = PlannableItem & { character: string | null; variation: st
 /** Itens de pedidos ativos que ainda têm produção/embalagem pela frente. */
 export async function loadOpenItems(db: Db): Promise<OpenItem[]> {
   const rows = await db.query<ItemRow>(
-    `SELECT i.id AS item_id, o.id AS order_id, o.code AS order_code, o.platform, i.title, i.franchise, i.character,
+    `SELECT i.id AS item_id, o.id AS order_id, o.code AS order_code, i.line_no, o.platform, i.title, i.franchise, i.character,
             i.variation, i.quantity, i.status, i.batch_key, o.internal_due, o.ship_by, o.placed_at, o.not_before
        FROM order_items i JOIN orders o ON o.id = i.order_id
       WHERE o.lifecycle = 'ativo' AND i.status NOT IN ('embalado', 'aguardando_despacho', 'despachado')`,
@@ -49,6 +50,7 @@ export async function loadOpenItems(db: Db): Promise<OpenItem[]> {
     itemId: r.item_id,
     orderId: r.order_id,
     orderCode: r.order_code,
+    lineNo: r.line_no,
     platform: r.platform,
     title: r.title,
     franchise: r.franchise,
